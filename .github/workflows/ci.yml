@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Run the LangChain sandbox suite against bead
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: bead-small
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --locked --python 3.14 --extra cli --group test pytest tests/unit_tests
+      - run: uv build && uv run --locked --python 3.14 --group test twine check --strict dist/*
+
+  sandbox:
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: bead-small
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --locked --python 3.14 --group test pytest -s tests/integration_tests
+        env:
+          BEAD_API_KEY: ${{ secrets.BEAD_API_KEY }}
+          BEAD_TEST_LANE: langchain-bead-ci-${{ github.run_id }}

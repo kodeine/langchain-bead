@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-bead"
+version = "0.0.1"
+description = "bead sandbox integration for Deep Agents"
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["langchain-e2b>=0.0.7,<0.0.8"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+cli = ["deepagents-code>=0.2.24,<0.3.0; python_version == '3.14'"]
+
+[project.entry-points."deepagents_code.sandbox_providers"]
+bead = "langchain_bead.provider:BeadProvider"
+
+[project.urls]
+Homepage = "https://bead.run"
+Repository = "https://github.com/kodeine/langchain-bead"
+Documentation = "https://github.com/kodeine/langchain-bead#readme"
+Issues = "https://github.com/kodeine/langchain-bead/issues"
+
+[dependency-groups]
+test = [
+    "langchain-tests>=1.2.0,<2",
+    "pytest>=8,<10",
+    "pytest-asyncio>=1.3,<2",
+    "pytest-timeout>=2.4,<3",
+    "twine>=7,<8",
+]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --strict-config"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+timeout = 90
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/uv.lock"]
